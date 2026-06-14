@@ -1,0 +1,471 @@
+{
+  "name": "Agente de email — v2 (melhorado)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-192, -64],
+      "id": "e5642cb3-c3b4-4419-bda8-e6e722f4d3b1",
+      "name": "When clicking 'Test workflow'"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "096bf4c1-258f-425f-a5db-ee14fb100ce9",
+              "name": "assunto",
+              "value": "Proposta de parceria - Fotografia",
+              "type": "string"
+            },
+            {
+              "id": "afec93aa-7055-49b4-bfd9-26ca54709311",
+              "name": "email_modelo",
+              "value": "Olá [COLOQUE AQUI O NOME DO RESPONSÁVEL OU EMPRESA SE NÃO TIVER O NOME DO RESPONSÁVEL],\n\nEspero que esteja tudo ótimo com vocês!\n\nSou a Vanessa, fotógrafa especializada em capturar momentos únicos e inesquecíveis de casamentos. \n\nVi que a empresa [COLOQUE AQUI DADOS DA EMPRESA, PARA FICAR MAIS PERSONALIZADA E MOSTRAR QUE ACHEI O LOCAL LINDO]\n\nTenho uma proposta de parceria que acredito que pode beneficiar tanto sua empresa quanto os seus clientes.\n\nComo Funciona a Parceria:\nIndicação de Clientes: A cada cliente indicado por vocês que fechar contrato conosco, oferecemos uma comissão especial.\n\nIndicação Recíproca: Caso surjam clientes buscando espaço de casamento, indicarei sua empresa como referência para eventos.\n\nPor Que Essa Parceria?\nOferecemos fotografia de alta qualidade, com atendimento personalizado e um olhar atento para capturar cada emoção do grande dia. Nosso objetivo é eternizar momentos de felicidade de forma que os clientes se sintam vivos em cada foto.\n\nFico à disposição para discutir todos os detalhes dessa parceria. Podemos agendar uma reunião (presencial ou virtual) para alinhar como podemos trabalhar juntos de forma ainda mais especial.\n\nMeus Contatos:\n📧 E-mail: contato@sitedafotografa.com\n📞 Telefone: (11) 98888-7777\n📸 Instagram: @instadafotografa\n🌐 Site: www.sitedafotografa.com\n\nSerá um prazer conversar e explorar essa parceria!\n\nCom carinho,\nVanessa\nFotógrafa",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [32, -64],
+      "id": "d166d650-816a-4544-9b1b-488e406effe8",
+      "name": "EMAIL"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "ID-DA-SUA-PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [256, -64],
+      "id": "3268bfba-fd3c-4dcb-86c5-32deb8c6292d",
+      "name": "DADOS",
+      "executeOnce": false,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Z7UD47oNrHi9aMUi",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [480, -64],
+      "id": "dcd97197-233c-41e7-945e-ba9a2275a372",
+      "name": "LOOP"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fc3fa4c0-399d-42a7-9279-ca18460013ae",
+              "leftValue": "={{ $item(\"0\").$node[\"LOOP\"].json[\"Status\"] }}",
+              "rightValue": "ENVIADO",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "fc3fa4c0-399d-42a7-9279-ca18460013af",
+              "leftValue": "={{ $item(\"0\").$node[\"LOOP\"].json[\"Status\"] }}",
+              "rightValue": "ERRO",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "fc3fa4c0-399d-42a7-9279-ca18460013b0",
+              "leftValue": "={{ $item(\"0\").$node[\"LOOP\"].json[\"Status\"] }}",
+              "rightValue": "RESPONDIDO",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [688, 48],
+      "id": "4cd00069-83ac-4658-960f-f271aa665501",
+      "name": "VERIFICAR STATUS"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "GPT-5-NANO"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Gere um e-mail personalizado com base nas informações abaixo:\n\nNome da empresa: {{ $('LOOP').item.json.Nome }}\nNome do responsável (se disponível): {{ $('LOOP').item.json['Responsável'] }}\nResumo da empresa: {{ $('LOOP').item.json.Resumo }}\n\nUse o modelo base abaixo e personalize-o com os dados da empresa. Mas não é pra utilizar dados como tamanho, local, etc... É para usar a meu favor mostrando que gostei da empresa e dar um toque que me preocupei em entender como meu serviço e o deles podem  dar match.\n\nSe o nome do responsável não estiver disponível, utilize o nome da empresa na saudação.\n\nModelo base:\n\n{{ $item(\"0\").$node[\"EMAIL\"].json[\"email_modelo\"] }}\n\n"
+            },
+            {
+              "content": "=Você é um assistente de redação profissional que escreve e-mails comerciais personalizados para fotógrafos especializados em casamento. Seu trabalho é transformar um modelo de e-mail genérico em uma versão personalizada com base nos dados fornecidos da empresa de eventos.\n\nSiga essas instruções:\n\n– Use um tom amigável, cordial e profissional.  \n– Se o nome do responsável estiver presente, trate-o pelo primeiro nome no início do e-mail. Caso contrário, use o nome da empresa.  \n– Adapte o parágrafo que menciona o espaço de eventos para mostrar que o local foi pesquisado e valorizado.  \n– Mantenha a estrutura geral do e-mail conforme o modelo original.  \n– Nunca invente dados. Use apenas as informações fornecidas.  \n– Gere apenas o conteúdo do e-mail, sem saudações extras, sem formatações HTML, apenas o texto simples do corpo do e-mail.\n",
+              "role": "system"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [912, 16],
+      "id": "31c33386-092d-4ba7-8161-162c3569e586",
+      "name": "MEU AGENTE",
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "openAiApi": {
+          "id": "3AnCXaeB6JdqFnGf",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const conteudo = $input.first().json.message.content\n\nconst corpo_email_formatado = conteudo\n  .split('\\n')\n  .map(linha => linha.trim())\n  .filter(linha => linha.length > 0)\n  .map(linha => `<p>${linha}</p>`)\n  .join('\\n');\n\nreturn [\n  {\n    json: {\n      corpo_email: corpo_email_formatado\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1136, 16],
+      "id": "e9cae92c-0e49-4e6f-a547-6aff36a5f22f",
+      "name": "EMAIL FORMATADO"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $item(\"0\").$node[\"LOOP\"].json[\"E‑mail\"] }}",
+        "subject": "={{ $item(\"0\").$node[\"EMAIL\"].json[\"assunto\"] }}",
+        "message": "={{ $item(\"0\").$node[\"EMAIL FORMATADO\"].json[\"corpo_email\"] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1360, 16],
+      "id": "6aefaa94-4683-42f5-ad52-07854c4e2c4e",
+      "name": "Gmail",
+      "onError": "continueErrorOutput",
+      "webhookId": "b92e3235-243a-4187-af60-c157985ac654",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "52yGtIfiv39Fj3lr",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "ID-DA-SUA-PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1914659832,
+          "mode": "list",
+          "cachedResultName": "Espacos_Casamento_SP_updated",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LuzXOZVUxudqGEbZEG4A3FDcSianAwyV8q6AEA-3pU0/edit#gid=1914659832"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $('LOOP').item.json.Id }}",
+            "Status": "ENVIADO",
+            "Data_Envio": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}"
+          },
+          "matchingColumns": ["Id"],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data_Envio",
+              "displayName": "Data_Envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Responsável",
+              "displayName": "Responsável",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "E‑mail",
+              "displayName": "E‑mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resumo",
+              "displayName": "Resumo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1584, 16],
+      "id": "5b39b710-6e10-430d-8868-0d15a69b03cd",
+      "name": "ATUALIZA PLANILHA",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Z7UD47oNrHi9aMUi",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "ID-DA-SUA-PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1914659832,
+          "mode": "list",
+          "cachedResultName": "Espacos_Casamento_SP_updated",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LuzXOZVUxudqGEbZEG4A3FDcSianAwyV8q6AEA-3pU0/edit#gid=1914659832"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $('LOOP').item.json.Id }}",
+            "Status": "ERRO",
+            "Data_Envio": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}"
+          },
+          "matchingColumns": ["Id"],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data_Envio",
+              "displayName": "Data_Envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1136, 240],
+      "id": "erro-planilha-node",
+      "name": "MARCA ERRO",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Z7UD47oNrHi9aMUi",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const tempoEsperaSegundos = Math.floor(Math.random() * (120 - 45 + 1)) + 45;\n\nreturn [\n  {\n    json: {\n      delay: tempoEsperaSegundos\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1808, 16],
+      "id": "96e03cdc-28b3-48d0-8878-dea51d1e513f",
+      "name": "TEMPO DE ESPERA"
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.delay }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [2032, 16],
+      "id": "0733045f-93a7-44f8-b18b-f1fafe54474b",
+      "name": "Wait",
+      "webhookId": "069fdfe8-c823-40ea-97b9-929eae971af5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [[{ "node": "EMAIL", "type": "main", "index": 0 }]]
+    },
+    "EMAIL": {
+      "main": [[{ "node": "DADOS", "type": "main", "index": 0 }]]
+    },
+    "DADOS": {
+      "main": [[{ "node": "LOOP", "type": "main", "index": 0 }]]
+    },
+    "LOOP": {
+      "main": [
+        [],
+        [{ "node": "VERIFICAR STATUS", "type": "main", "index": 0 }]
+      ]
+    },
+    "VERIFICAR STATUS": {
+      "main": [
+        [{ "node": "MEU AGENTE", "type": "main", "index": 0 }],
+        [{ "node": "LOOP", "type": "main", "index": 0 }]
+      ]
+    },
+    "MEU AGENTE": {
+      "main": [
+        [{ "node": "EMAIL FORMATADO", "type": "main", "index": 0 }],
+        [{ "node": "MARCA ERRO", "type": "main", "index": 0 }]
+      ]
+    },
+    "EMAIL FORMATADO": {
+      "main": [[{ "node": "Gmail", "type": "main", "index": 0 }]]
+    },
+    "Gmail": {
+      "main": [
+        [{ "node": "ATUALIZA PLANILHA", "type": "main", "index": 0 }],
+        [{ "node": "MARCA ERRO", "type": "main", "index": 0 }]
+      ]
+    },
+    "ATUALIZA PLANILHA": {
+      "main": [[{ "node": "TEMPO DE ESPERA", "type": "main", "index": 0 }]]
+    },
+    "MARCA ERRO": {
+      "main": [[{ "node": "TEMPO DE ESPERA", "type": "main", "index": 0 }]]
+    },
+    "TEMPO DE ESPERA": {
+      "main": [[{ "node": "Wait", "type": "main", "index": 0 }]]
+    },
+    "Wait": {
+      "main": [[{ "node": "LOOP", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "fdc8bc8a-a512-4fbd-8160-f4cdde12cc08",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2cfb208caa1dfa75b96da2cc4e9e7e88f3767777b9b8be5793b47aa49e40e12a"
+  },
+  "id": "9IpmY164cdjQczlH",
+  "tags": []
+}

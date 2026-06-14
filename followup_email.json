@@ -1,0 +1,659 @@
+{
+  "name": "Follow-up — Email Marketing",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1-5"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-192, -64],
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "tmpl-f1-assunto",
+              "name": "assunto_f1",
+              "value": "Ainda faz sentido para vocês? — [ASSUNTO ORIGINAL]",
+              "type": "string"
+            },
+            {
+              "id": "tmpl-f1-modelo",
+              "name": "modelo_f1",
+              "value": "Olá [NOME],\n\nPassei para checar se minha mensagem anterior chegou até você.\n\nSei que o dia a dia fica corrido, então só queria reforçar: [BENEFÍCIO PRINCIPAL EM 1 FRASE].\n\nSe fizer sentido para vocês, posso mostrar em 15 minutos como funcionaria na prática — sem compromisso.\n\n[ASSINATURA]",
+              "type": "string"
+            },
+            {
+              "id": "tmpl-f1-instrucao",
+              "name": "instrucao_f1",
+              "value": "Tom amigável e breve. Objetivo: verificar se o email anterior chegou e reforçar o benefício principal de forma concisa. Não repita o email anterior. Máximo de 4 parágrafos curtos.",
+              "type": "string"
+            },
+            {
+              "id": "tmpl-f2-assunto",
+              "name": "assunto_f2",
+              "value": "Um resultado que pode interessar à [EMPRESA]",
+              "type": "string"
+            },
+            {
+              "id": "tmpl-f2-modelo",
+              "name": "modelo_f2",
+              "value": "Olá [NOME],\n\nVoltei para compartilhar algo que pode fazer sentido para vocês.\n\n[MENCIONE UM RESULTADO REAL OU HIPOTÉTICO RELACIONADO AO SEGMENTO DA EMPRESA — ex: 'Recentemente trabalhei com uma empresa similar e conseguimos X resultado em Y tempo']\n\nAcredito que a [EMPRESA] poderia ter resultados parecidos.\n\nSe quiser entender como funcionaria especificamente para vocês, é só me avisar.\n\n[ASSINATURA]",
+              "type": "string"
+            },
+            {
+              "id": "tmpl-f2-instrucao",
+              "name": "instrucao_f2",
+              "value": "Tom consultivo e confiante. Objetivo: apresentar prova social ou resultado concreto relacionado ao segmento da empresa. Use o Resumo da empresa para tornar a conexão relevante e específica. Inclua uma pergunta direta ao final. Máximo de 5 parágrafos.",
+              "type": "string"
+            },
+            {
+              "id": "tmpl-f3-assunto",
+              "name": "assunto_f3",
+              "value": "Último contato — fica a proposta em aberto",
+              "type": "string"
+            },
+            {
+              "id": "tmpl-f3-modelo",
+              "name": "modelo_f3",
+              "value": "Olá [NOME],\n\nNão quero tomar mais o seu tempo, então essa será minha última mensagem sobre essa parceria.\n\nSe o momento não for o ideal agora, tudo bem — entendo que cada empresa tem o seu timing.\n\nDeixo meus contatos abaixo para quando fizer sentido retomar essa conversa.\n\n[ASSINATURA COM CONTATOS COMPLETOS]",
+              "type": "string"
+            },
+            {
+              "id": "tmpl-f3-instrucao",
+              "name": "instrucao_f3",
+              "value": "Tom respeitoso e definitivo. Objetivo: deixar claro que é o último contato, mas manter a porta aberta de forma elegante. Não seja insistente. Seja breve — máximo de 4 parágrafos curtos.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [32, -64],
+      "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "name": "EMAIL_TEMPLATES"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "ID-DA-SUA-PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1914659832,
+          "mode": "list",
+          "cachedResultName": "Espacos_Casamento_SP_updated",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LuzXOZVUxudqGEbZEG4A3FDcSianAwyV8q6AEA-3pU0/edit#gid=1914659832"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [256, -64],
+      "id": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+      "name": "DADOS",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Z7UD47oNrHi9aMUi",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [480, -64],
+      "id": "d4e5f6a7-b8c9-0123-def0-234567890123",
+      "name": "LOOP"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "vs-cond-1",
+              "leftValue": "={{ $item(\"0\").$node[\"LOOP\"].json[\"Status\"] }}",
+              "rightValue": "ENVIADO",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "vs-cond-2",
+              "leftValue": "={{ $item(\"0\").$node[\"LOOP\"].json[\"Status\"] }}",
+              "rightValue": "RESPONDIDO",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "vs-cond-3",
+              "leftValue": "={{ $item(\"0\").$node[\"LOOP\"].json[\"Status_F3\"] }}",
+              "rightValue": "ENVIADO",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [688, 80],
+      "id": "e5f6a7b8-c9d0-1234-ef01-345678901234",
+      "name": "VERIFICAR STATUS"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst templates = $('EMAIL_TEMPLATES').first().json;\n\nfunction parseBRDate(dateStr) {\n  if (!dateStr) return null;\n  const parts = dateStr.trim().split(' ');\n  const [day, month, year] = parts[0].split('/');\n  const time = parts[1] || '00:00';\n  return new Date(`${year}-${month}-${day}T${time}:00`);\n}\n\nfunction daysDiff(date) {\n  if (!date) return 0;\n  const now = new Date();\n  return Math.floor((now - date) / (1000 * 60 * 60 * 24));\n}\n\nconst statusF1 = item.Status_F1 || '';\nconst statusF2 = item.Status_F2 || '';\nconst statusF3 = item.Status_F3 || '';\n\nconst diasDesdeEnvio = daysDiff(parseBRDate(item.Data_Envio));\nconst diasDesdeF1 = daysDiff(parseBRDate(item.Data_F1));\nconst diasDesdeF2 = daysDiff(parseBRDate(item.Data_F2));\n\nlet etapa = 0;\nlet assunto = '';\nlet modelo = '';\nlet instrucao = '';\n\nif (!statusF1 && diasDesdeEnvio >= 5) {\n  etapa = 1;\n  assunto = templates.assunto_f1;\n  modelo = templates.modelo_f1;\n  instrucao = templates.instrucao_f1;\n} else if (statusF1 === 'ENVIADO' && !statusF2 && diasDesdeF1 >= 7) {\n  etapa = 2;\n  assunto = templates.assunto_f2;\n  modelo = templates.modelo_f2;\n  instrucao = templates.instrucao_f2;\n} else if (statusF2 === 'ENVIADO' && !statusF3 && diasDesdeF2 >= 12) {\n  etapa = 3;\n  assunto = templates.assunto_f3;\n  modelo = templates.modelo_f3;\n  instrucao = templates.instrucao_f3;\n}\n\nreturn [{\n  json: {\n    ...item,\n    etapa,\n    assunto,\n    modelo,\n    instrucao\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [912, 80],
+      "id": "f6a7b8c9-d0e1-2345-f012-456789012345",
+      "name": "CALCULAR ETAPA"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "el-cond-1",
+              "leftValue": "={{ $json.etapa }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1136, 80],
+      "id": "a7b8c9d0-e1f2-3456-0123-567890123456",
+      "name": "ELEGIVEL?"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "GPT-5-NANO"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Gere um e-mail de follow-up personalizado ({{ $json.etapa }}ª tentativa de contato) com base nas informações abaixo:\n\nNome da empresa: {{ $json.Nome }}\nNome do responsável (se disponível): {{ $json['Responsável'] }}\nResumo da empresa: {{ $json.Resumo }}\n\nUse o modelo base abaixo e personalize com os dados da empresa:\n\n{{ $json.modelo }}\n\nNunca invente dados. Use apenas as informações fornecidas.\nGere apenas o corpo do e-mail em texto simples, sem comentários extras."
+            },
+            {
+              "content": "=Você é um assistente de redação profissional especializado em e-mails comerciais de follow-up.\n\nInstruções para esta etapa:\n{{ $json.instrucao }}\n\nRegras gerais:\n– Use tom amigável, cordial e profissional.\n– Se o nome do responsável estiver presente, trate-o pelo primeiro nome. Caso contrário, use o nome da empresa.\n– Nunca invente dados. Use apenas as informações fornecidas.\n– Gere apenas o corpo do e-mail, sem HTML, sem formatação extra, apenas texto simples.",
+              "role": "system"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [1360, 48],
+      "id": "b8c9d0e1-f2a3-4567-1234-678901234567",
+      "name": "MEU AGENTE",
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "openAiApi": {
+          "id": "3AnCXaeB6JdqFnGf",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const conteudo = $input.first().json.message.content;\n\nconst corpo_email_formatado = conteudo\n  .split('\\n')\n  .map(linha => linha.trim())\n  .filter(linha => linha.length > 0)\n  .map(linha => `<p>${linha}</p>`)\n  .join('\\n');\n\nreturn [\n  {\n    json: {\n      corpo_email: corpo_email_formatado\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1584, 48],
+      "id": "c9d0e1f2-a3b4-5678-2345-789012345678",
+      "name": "EMAIL FORMATADO"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $item(\"0\").$node[\"CALCULAR ETAPA\"].json[\"E‑mail\"] }}",
+        "subject": "={{ $item(\"0\").$node[\"CALCULAR ETAPA\"].json[\"assunto\"] }}",
+        "message": "={{ $item(\"0\").$node[\"EMAIL FORMATADO\"].json[\"corpo_email\"] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1808, 48],
+      "id": "d0e1f2a3-b4c5-6789-3456-890123456789",
+      "name": "Gmail",
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "52yGtIfiv39Fj3lr",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "if1-cond-1",
+              "leftValue": "={{ $item(\"0\").$node[\"CALCULAR ETAPA\"].json[\"etapa\"] }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2032, 16],
+      "id": "e1f2a3b4-c5d6-7890-4567-901234567890",
+      "name": "IF_ETAPA_1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "ID-DA-SUA-PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1914659832,
+          "mode": "list",
+          "cachedResultName": "Espacos_Casamento_SP_updated",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LuzXOZVUxudqGEbZEG4A3FDcSianAwyV8q6AEA-3pU0/edit#gid=1914659832"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $item(\"0\").$node[\"CALCULAR ETAPA\"].json[\"Id\"] }}",
+            "Status_F1": "ENVIADO",
+            "Data_F1": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}"
+          },
+          "matchingColumns": ["Id"],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status_F1",
+              "displayName": "Status_F1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Data_F1",
+              "displayName": "Data_F1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2256, -96],
+      "id": "f2a3b4c5-d6e7-8901-5678-012345678901",
+      "name": "ATUALIZA F1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Z7UD47oNrHi9aMUi",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "if2-cond-1",
+              "leftValue": "={{ $item(\"0\").$node[\"CALCULAR ETAPA\"].json[\"etapa\"] }}",
+              "rightValue": 2,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2256, 144],
+      "id": "a3b4c5d6-e7f8-9012-6789-123456789012",
+      "name": "IF_ETAPA_2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "ID-DA-SUA-PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1914659832,
+          "mode": "list",
+          "cachedResultName": "Espacos_Casamento_SP_updated",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LuzXOZVUxudqGEbZEG4A3FDcSianAwyV8q6AEA-3pU0/edit#gid=1914659832"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $item(\"0\").$node[\"CALCULAR ETAPA\"].json[\"Id\"] }}",
+            "Status_F2": "ENVIADO",
+            "Data_F2": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}"
+          },
+          "matchingColumns": ["Id"],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status_F2",
+              "displayName": "Status_F2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Data_F2",
+              "displayName": "Data_F2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2480, 48],
+      "id": "b4c5d6e7-f8a9-0123-7890-234567890123",
+      "name": "ATUALIZA F2",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Z7UD47oNrHi9aMUi",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "ID-DA-SUA-PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1914659832,
+          "mode": "list",
+          "cachedResultName": "Espacos_Casamento_SP_updated",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LuzXOZVUxudqGEbZEG4A3FDcSianAwyV8q6AEA-3pU0/edit#gid=1914659832"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $item(\"0\").$node[\"CALCULAR ETAPA\"].json[\"Id\"] }}",
+            "Status_F3": "ENVIADO",
+            "Data_F3": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}"
+          },
+          "matchingColumns": ["Id"],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status_F3",
+              "displayName": "Status_F3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Data_F3",
+              "displayName": "Data_F3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2480, 240],
+      "id": "c5d6e7f8-a9b0-1234-8901-345678901234",
+      "name": "ATUALIZA F3",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Z7UD47oNrHi9aMUi",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const tempoEsperaSegundos = Math.floor(Math.random() * (120 - 45 + 1)) + 45;\n\nreturn [\n  {\n    json: {\n      delay: tempoEsperaSegundos\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2704, 48],
+      "id": "d6e7f8a9-b0c1-2345-9012-456789012345",
+      "name": "TEMPO DE ESPERA"
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.delay }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [2928, 48],
+      "id": "e7f8a9b0-c1d2-3456-0123-567890123456",
+      "name": "Wait",
+      "webhookId": "ff112233-4455-6677-8899-aabbccddeeff"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "EMAIL_TEMPLATES", "type": "main", "index": 0 }]]
+    },
+    "EMAIL_TEMPLATES": {
+      "main": [[{ "node": "DADOS", "type": "main", "index": 0 }]]
+    },
+    "DADOS": {
+      "main": [[{ "node": "LOOP", "type": "main", "index": 0 }]]
+    },
+    "LOOP": {
+      "main": [
+        [],
+        [{ "node": "VERIFICAR STATUS", "type": "main", "index": 0 }]
+      ]
+    },
+    "VERIFICAR STATUS": {
+      "main": [
+        [{ "node": "CALCULAR ETAPA", "type": "main", "index": 0 }],
+        [{ "node": "LOOP", "type": "main", "index": 0 }]
+      ]
+    },
+    "CALCULAR ETAPA": {
+      "main": [[{ "node": "ELEGIVEL?", "type": "main", "index": 0 }]]
+    },
+    "ELEGIVEL?": {
+      "main": [
+        [{ "node": "MEU AGENTE", "type": "main", "index": 0 }],
+        [{ "node": "LOOP", "type": "main", "index": 0 }]
+      ]
+    },
+    "MEU AGENTE": {
+      "main": [
+        [{ "node": "EMAIL FORMATADO", "type": "main", "index": 0 }],
+        [{ "node": "TEMPO DE ESPERA", "type": "main", "index": 0 }]
+      ]
+    },
+    "EMAIL FORMATADO": {
+      "main": [[{ "node": "Gmail", "type": "main", "index": 0 }]]
+    },
+    "Gmail": {
+      "main": [
+        [{ "node": "IF_ETAPA_1", "type": "main", "index": 0 }],
+        [{ "node": "TEMPO DE ESPERA", "type": "main", "index": 0 }]
+      ]
+    },
+    "IF_ETAPA_1": {
+      "main": [
+        [{ "node": "ATUALIZA F1", "type": "main", "index": 0 }],
+        [{ "node": "IF_ETAPA_2", "type": "main", "index": 0 }]
+      ]
+    },
+    "IF_ETAPA_2": {
+      "main": [
+        [{ "node": "ATUALIZA F2", "type": "main", "index": 0 }],
+        [{ "node": "ATUALIZA F3", "type": "main", "index": 0 }]
+      ]
+    },
+    "ATUALIZA F1": {
+      "main": [[{ "node": "TEMPO DE ESPERA", "type": "main", "index": 0 }]]
+    },
+    "ATUALIZA F2": {
+      "main": [[{ "node": "TEMPO DE ESPERA", "type": "main", "index": 0 }]]
+    },
+    "ATUALIZA F3": {
+      "main": [[{ "node": "TEMPO DE ESPERA", "type": "main", "index": 0 }]]
+    },
+    "TEMPO DE ESPERA": {
+      "main": [[{ "node": "Wait", "type": "main", "index": 0 }]]
+    },
+    "Wait": {
+      "main": [[{ "node": "LOOP", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "00000000-0000-0000-0000-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2cfb208caa1dfa75b96da2cc4e9e7e88f3767777b9b8be5793b47aa49e40e12a"
+  },
+  "id": "",
+  "tags": []
+}
